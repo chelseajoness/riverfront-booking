@@ -367,10 +367,12 @@ function render(){
     const phone = b.guest_phone ? `<a href="tel:${esc(b.guest_phone.replace(/[^\d+]/g,''))}">${esc(b.guest_phone)}</a>` : '';
     const contact=[phone, b.guest_email?esc(b.guest_email):''].filter(Boolean).join(' · ');
     const title = b.status==='blocked'?(b.notes||'Blocked'):(b.guest_name||'Guest');
+    // Pending holds still have amount_cents (what's owed); only confirmed stays are paid.
+    const amountMeta = b.amount_cents ? ` · ${money(b.amount_cents)} ${b.status==='pending'?'due':'paid'}` : '';
     return `<div class="card"><div class="badge"><span><small>Site</small>${b.site}</span></div>
       <div class="name">${esc(title)} ${here}${pill}${alert}</div>
       <div class="acts">${b.status==='confirmed'&&b.guest_email?`<button data-sendcode="${b.id}">Send gate code</button>`:''}${b.status==='pending'?'':`<button data-cancel="${b.id}">${b.status==='blocked'?'Remove block':'Cancel'}</button>`}</div>
-      <div class="meta">${b.status==='blocked'?`Closed ${short(b.check_in)} through ${short(addDays(b.check_out,-1))}`:`${short(b.check_in)} → ${short(b.check_out)} · ${esc(b.plan==='owner'?'phone booking':b.plan)}`}${b.amount_cents?` · ${money(b.amount_cents)} paid`:''}</div>
+      <div class="meta">${b.status==='blocked'?`Closed ${short(b.check_in)} through ${short(addDays(b.check_out,-1))}`:`${short(b.check_in)} → ${short(b.check_out)} · ${esc(b.plan==='owner'?'phone booking':b.plan)}`}${amountMeta}</div>
       ${contact||rig?`<div class="meta">${[contact,rig].filter(Boolean).join('<br>')}</div>`:''}
       ${b.notes&&b.status!=='blocked'?`<div class="meta">${esc(b.notes)}</div>`:''}</div>`;
   }).join('') : '<p class="empty">No upcoming stays yet. Add a phone booking from the Add tab, or wait for online bookings.</p>';
